@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Holi Baby!</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #000;
+            font-family: 'Arial', sans-serif;
+            user-select: none;
+        }
+
+        #main-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 3rem;
+            text-align: center;
+            z-index: 10;
+            text-shadow: 0 0 20px #ff00ff, 0 0 30px #00ffff;
+            pointer-events: none;
+        }
+
+        .click-hint {
+            position: absolute;
+            color: white;
+            font-size: 14px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 5px 10px;
+            border-radius: 20px;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            animation: fadeOut 1.5s forwards;
+            white-space: nowrap;
+        }
+
+        @keyframes fadeOut {
+            0% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -100%) scale(1.2); }
+        }
+
+        canvas {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="main-text">Happy Holi baby 💕🫂</div>
+    <canvas id="holiCanvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('holiCanvas');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let particles = [];
+        const colors = ['#FF1493', '#00FF00', '#FFD700', '#FF4500', '#1E90FF', '#8A2BE2'];
+
+        class Particle {
+            constructor(x, y, color) {
+                this.x = x;
+                this.y = y;
+                this.color = color;
+                this.size = Math.random() * 8 + 2;
+                this.speedX = Math.random() * 3 - 1.5;
+                this.speedY = Math.random() * -3 - 1;
+                this.gravity = 0.05;
+                this.opacity = 1;
+            }
+
+            update() {
+                this.speedY += this.gravity;
+                this.x += this.speedX;
+                this.y += this.speedY;
+                if (this.opacity > 0.01) this.opacity -= 0.005;
+            }
+
+            draw() {
+                ctx.globalAlpha = this.opacity;
+                ctx.fillStyle = this.color;
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        function createGulaal(x, y) {
+            for (let i = 0; i < 15; i++) {
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                particles.push(new Particle(x, y, color));
+            }
+        }
+
+        // Background gulaal animation
+        function autoGulaal() {
+            createGulaal(Math.random() * canvas.width, canvas.height + 10);
+        }
+        setInterval(autoGulaal, 200);
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+                if (particles[i].opacity <= 0.01) {
+                    particles.splice(i, 1);
+                    i--;
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+
+        // Screen touch/click event
+        window.addEventListener('mousedown', (e) => {
+            handleInteraction(e.clientX, e.clientY);
+        });
+
+        window.addEventListener('touchstart', (e) => {
+            handleInteraction(e.touches[0].clientX, e.touches[0].clientY);
+        });
+
+        function handleInteraction(x, y) {
+            // Create particles at touch point
+            for(let i=0; i<20; i++) createGulaal(x, y);
+
+            // Create text hint
+            const hint = document.createElement('div');
+            hint.className = 'click-hint';
+            hint.style.left = x + 'px';
+            hint.style.top = y + 'px';
+            hint.innerText = 'yha click kre aapke liye hai bs';
+            document.body.appendChild(hint);
+
+            // Remove hint element after animation
+            setTimeout(() => {
+                hint.remove();
+            }, 1500);
+        }
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        animate();
+    </script>
+</body>
+</html>
+
